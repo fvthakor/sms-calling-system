@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  email             String   @unique
+  password          String
+  name              String
+  role              Role     @default(USER)
+  credits           Float    @default(0)
+  planId            String?  @db.ObjectId
+  plan              Plan?    @relation(fields: [planId], references: [id])
+  twilioCredentials TwilioCredential[]
+  usageLogs         UsageLog[]
+  transactions      Transaction[]
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@map("users")
+}
+
+enum Role {
+  SUPERADMIN
+  USER
+}
+
+model Plan {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String?
+  smsLimit    Int      @default(0)
+  callLimit   Int      @default(0)
+  price       Float    @default(0)
+  isActive    Boolean  @default(true)
+  users       User[]
+  createdAt   DateTime @default(now())
+
+  @@map("plans")
+}
+
+model TwilioCredential {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String   @db.ObjectId
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountSid    String
+  authToken     String
+  phoneNumber   String
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("twilio_credentials")
+}
+
+model UsageLog {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String     @db.ObjectId
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        UsageType
+  amount      Float
+  cost        Float
+  creditsUsed Float
+  description String?
+  createdAt   DateTime   @default(now())
+
+  @@map("usage_logs")
+}
+
+enum UsageType {
+  SMS
+  CALL
+}
+
+model Transaction {
+  id          String           @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String           @db.ObjectId
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount      Float
+  type        TransactionType
+  status      TransactionStatus @default(PENDING)
+  description String?
+  createdAt   DateTime         @default(now())
+
+  @@map("transactions")
+}
+
+enum TransactionType {
+  CREDIT_PURCHASE
+  CREDIT_USAGE
+  REFUND
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}

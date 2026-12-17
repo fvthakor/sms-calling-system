@@ -1,0 +1,1 @@
+{"version":3,"file":"credits.js","sourceRoot":"","sources":["../../src/routes/credits.ts"],"names":[],"mappings":";;AAIA,sCAGC;AAND,0DAAmE;AACnE,mDAAuD;AAEhD,KAAK,UAAU,aAAa,CAAC,OAAwB;IAC1D,OAAO,CAAC,IAAI,CAAC,cAAc,EAAE,EAAE,UAAU,EAAE,wBAAc,EAAE,EAAE,uBAAU,CAAC,CAAC;IACzE,OAAO,CAAC,GAAG,CAAC,UAAU,EAAE,EAAE,UAAU,EAAE,wBAAc,EAAE,EAAE,uBAAU,CAAC,CAAC;AACtE,CAAC"}
